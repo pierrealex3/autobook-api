@@ -9,9 +9,6 @@ import org.mapstruct.SubclassExhaustiveStrategy;
 import org.palemire.autobook.Response400Exception;
 import org.palemire.autobook.dto.PieceBrakeDtoReq;
 import org.palemire.autobook.dto.PieceDtoReq;
-import org.palemire.autobook.dto.PieceKindDtoReq;
-import org.palemire.autobook.dto.PieceKindExistingDtoReq;
-import org.palemire.autobook.dto.PieceKindNewDtoReq;
 import org.palemire.autobook.dto.PieceSummaryDto;
 import org.palemire.autobook.dto.PieceWiperDtoReq;
 import org.palemire.autobook.entity.PieceBrakeEntity;
@@ -30,26 +27,7 @@ public abstract class PieceMapper {
     protected PieceRepository pieceRepository;
 
     @Named("resolvePiece")
-    public PieceEntity resolvePiece(PieceKindDtoReq pieceKindDtoReq) {
-        if (pieceKindDtoReq == null)
-            return null;
-        if (pieceKindDtoReq instanceof PieceKindExistingDtoReq pieceKindDto)
-            return verifyPieceIdExistsIfSpecified(pieceKindDto);
-        if (pieceKindDtoReq instanceof PieceKindNewDtoReq pieceKindDto)
-            return fromDtoToEntity(pieceKindDto.getPiece());
-        throw new IllegalStateException("Cannot map unmanaged subtype of PieceKindDtoReq");
-    }
-
-    @SubclassMapping(source = PieceBrakeDtoReq.class, target = PieceBrakeEntity.class)
-    @SubclassMapping(source = PieceWiperDtoReq.class, target = PieceWiperEntity.class)
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "xid", ignore = true)
-    public abstract PieceEntity fromDtoToEntity(PieceDtoReq pieceDto);
-
-    public PieceEntity verifyPieceIdExistsIfSpecified(PieceKindExistingDtoReq pieceInDto) {
-        String pieceXid = Optional.ofNullable(pieceInDto)
-                .map(PieceKindExistingDtoReq::getPieceXid)
-                .orElse(null);
+    public PieceEntity resolvePiece(String pieceXid) {
         if (pieceXid == null)
             return null;
         Optional<Long> pieceId = pieceRepository.findIdByXid(pieceXid);
@@ -57,6 +35,12 @@ public abstract class PieceMapper {
             return pieceRepository.getReferenceById(pieceId.get());
         throw new Response400Exception("Piece ID specified: (%s) does not exist".formatted(pieceXid));
     }
+
+    @SubclassMapping(source = PieceBrakeDtoReq.class, target = PieceBrakeEntity.class)
+    @SubclassMapping(source = PieceWiperDtoReq.class, target = PieceWiperEntity.class)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "xid", ignore = true)
+    public abstract PieceEntity fromDtoToEntity(PieceDtoReq pieceDto);
 
     @Mapping(target = "category", source = "entity", qualifiedByName = "categoryDefinitionForPiece")
     public abstract PieceSummaryDto fromEntityToDto(PieceEntity entity);

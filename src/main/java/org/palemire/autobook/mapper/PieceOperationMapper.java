@@ -41,7 +41,7 @@ public abstract class PieceOperationMapper {
     @SubclassMapping(source = PieceOperationRepairDtoReq.class, target = PieceOperationRepairEntity.class)
     @SubclassMapping(source = PieceOperationSellDtoReq.class, target = PieceOperationSellEntity.class)
     @SubclassMapping(source = PieceOperationThrashDtoReq.class, target = PieceOperationThrashEntity.class)
-    @Mapping(target = "piece", source = "dto.pieceKindReq", qualifiedByName = "resolvePiece")
+    @Mapping(target = "piece", source = "dto.pieceXid", qualifiedByName = "resolvePiece")
     public abstract PieceOperationEntity fromDtoToEntity(PieceOperationDtoReq dto);
 
     public PieceOperationDtoRes fromEntityToDto(PieceOperationEntity entity) {

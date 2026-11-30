@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequiredArgsConstructor
@@ -68,10 +69,8 @@ public class VehicleController implements VehicleApi {
     List<String> extractPieceXidsFromAppointmentDto(AppointmentDtoReq appointmentDto) {
         return appointmentDto.getAppointmentWorkItems().stream()
                 .flatMap(appointmentWorkItemDto -> appointmentWorkItemDto.getPieceOperations().stream())
-                .map(PieceOperationDtoReq::getPieceKindReq)
-                .filter(PieceKindExistingDtoReq.class::isInstance)
-                .map(PieceKindExistingDtoReq.class::cast)
-                .map(PieceKindExistingDtoReq::getPieceXid)
+                .map(PieceOperationDtoReq::getPieceXid)
+                .filter(Objects::nonNull)
                 .toList();
     }
 }

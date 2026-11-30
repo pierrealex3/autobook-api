@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPattern": "/autobook/vehicles/.+/pieces",
+    "headers": {
+      "X-MockUser" : {
+        "equalTo" : "plemire@nuance.com"
+      }
+    }
+  },
+  "response": {
+    "proxyBaseUrl": "http://${AUTOBOOK_API_IP}:${AUTOBOOK_API_PORT}"
+  }
+}

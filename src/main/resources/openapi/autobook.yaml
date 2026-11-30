@@ -234,29 +234,6 @@ components:
         performedAt:
           type: string
           format: date-time
-        pieceKindReq:
-          $ref: '#/components/schemas/PieceKindDtoReq'
-    PieceKindDtoReq:
-      type: object
-      required: [kind]
-      discriminator:
-        propertyName: kind
-        mapping:
-          new: '#/components/schemas/PieceKindNewDtoReq'
-          existing: '#/components/schemas/PieceKindExistingDtoReq'
-      properties:
-        kind:
-          type: string
-    PieceKindNewDtoReq:
-      allOf:
-        - $ref: '#/components/schemas/PieceKindDtoReq'
-      properties:
-        piece:
-          $ref: '#/components/schemas/PieceDtoReq'
-    PieceKindExistingDtoReq:
-      allOf:
-        - $ref: '#/components/schemas/PieceKindDtoReq'
-      properties:
         pieceXid:
           type: string
     PieceDtoReq:

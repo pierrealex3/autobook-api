@@ -2,10 +2,15 @@ package org.palemire.autobook.service;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.palemire.autobook.dto.PieceSummaryDto;
 import org.palemire.autobook.entity.PieceEntity;
+import org.palemire.autobook.entity.PieceOperationEntity;
+import org.palemire.autobook.entity.VehiclePieceOperationAssociationEntity;
 import org.palemire.autobook.mapper.PieceMapper;
+import org.palemire.autobook.repository.PieceRepository;
+import org.palemire.autobook.repository.VehicleRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
@@ -19,6 +24,8 @@ public class PieceService {
     private final EntityManager entityManager;
 
     private final PieceMapper pieceMapper;
+
+    private final VehicleRepository vehicleRepository;
 
     public List<PieceSummaryDto> getPiecesSummariesForVehicle(Integer vehicleId) {
         var query = entityManager.createQuery("""
@@ -44,5 +51,17 @@ public class PieceService {
                         .map(PieceSummaryDto::getXid)
                         .toList()
         ).containsAll(piecesXids);
+    }
+
+    @Transactional
+    public void createPieceBuyOperation(PieceOperationEntity pieceOperationEntity, Integer vehicleId) {
+
+        var vehicleAssociationEntity = new VehiclePieceOperationAssociationEntity();
+        vehicleAssociationEntity.setPieceOperation(pieceOperationEntity);
+        vehicleAssociationEntity.setVehicle(vehicleRepository.getReferenceById(vehicleId));
+
+        pieceOperationEntity.setVehicleAssociation(vehicleAssociationEntity);
+
+        entityManager.persist(pieceOperationEntity);
     }
 }

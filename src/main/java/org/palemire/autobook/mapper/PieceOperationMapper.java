@@ -6,18 +6,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.SubclassExhaustiveStrategy;
 import org.mapstruct.SubclassMapping;
 import org.palemire.autobook.Response400Exception;
-import org.palemire.autobook.dto.PieceOperationBuyDtoReq;
-import org.palemire.autobook.dto.PieceOperationBuyDtoRes;
-import org.palemire.autobook.dto.PieceOperationDtoReq;
-import org.palemire.autobook.dto.PieceOperationDtoRes;
-import org.palemire.autobook.dto.PieceOperationInstallDtoReq;
-import org.palemire.autobook.dto.PieceOperationInstallDtoRes;
-import org.palemire.autobook.dto.PieceOperationRepairDtoReq;
-import org.palemire.autobook.dto.PieceOperationRepairDtoRes;
-import org.palemire.autobook.dto.PieceOperationSellDtoReq;
-import org.palemire.autobook.dto.PieceOperationSellDtoRes;
-import org.palemire.autobook.dto.PieceOperationThrashDtoReq;
-import org.palemire.autobook.dto.PieceOperationThrashDtoRes;
+import org.palemire.autobook.dto.*;
 import org.palemire.autobook.entity.PieceOperationBuyEntity;
 import org.palemire.autobook.entity.PieceOperationEntity;
 import org.palemire.autobook.entity.PieceOperationInstallEntity;
@@ -43,6 +32,9 @@ public abstract class PieceOperationMapper {
     @SubclassMapping(source = PieceOperationThrashDtoReq.class, target = PieceOperationThrashEntity.class)
     @Mapping(target = "piece", source = "dto.pieceXid", qualifiedByName = "resolvePiece")
     public abstract PieceOperationEntity fromDtoToEntity(PieceOperationDtoReq dto);
+
+    @Mapping(target = "piece", source = "dto.piece", qualifiedByName = "fromPieceDtoToEntity")
+    public abstract PieceOperationBuyEntity fromDtoToEntity(PieceDefineAndBuyOperationDtoReq dto);
 
     public PieceOperationDtoRes fromEntityToDto(PieceOperationEntity entity) {
         var piece = pieceMapper.fromEntityToDto(entity.getPiece());

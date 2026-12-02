@@ -36,6 +36,7 @@ public abstract class PieceMapper {
         throw new Response400Exception("Piece ID specified: (%s) does not exist".formatted(pieceXid));
     }
 
+    @Named("fromPieceDtoToEntity")
     @SubclassMapping(source = PieceBrakeDtoReq.class, target = PieceBrakeEntity.class)
     @SubclassMapping(source = PieceWiperDtoReq.class, target = PieceWiperEntity.class)
     @Mapping(target = "id", ignore = true)

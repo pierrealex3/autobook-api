@@ -105,25 +105,48 @@ paths:
                 items:
                   $ref: '#/components/schemas/EventDto'
   /vehicles/{vehicleId}/pieces:
-      get:
-        operationId: getVehiclePieces
-        tags: [Vehicle]
-        parameters:
-          - name: vehicleId
-            in: path
-            required: true
+    get:
+      operationId: getVehiclePieces
+      tags: [Vehicle]
+      parameters:
+        - name: vehicleId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Pieces associated with the vehicle
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PieceSummaryDto'
+    post:
+      operationId: createAndBuyPiece
+      tags: [Piece]
+      parameters:
+        - name: vehicleId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        required: true
+        content:
+          application/json:
             schema:
-              type: integer
-              format: int32
-        responses:
-          '200':
-            description: Pieces associated with the vehicle
-            content:
-              application/json:
-                schema:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/PieceSummaryDto'
+              $ref: '#/components/schemas/PieceDefineAndBuyOperationDtoReq'
+      responses:
+        '201':
+          description: Piece created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PieceCreatedDto'
 components:
   schemas:
     AppointmentCreatedDto:
@@ -236,6 +259,17 @@ components:
           format: date-time
         pieceXid:
           type: string
+    PieceDefineAndBuyOperationDtoReq:
+        type: object
+        required: [piece, cost, performedAt]
+        properties:
+          cost:
+            type: number
+          performedAt:
+            type: string
+            format: date-time
+          piece:
+            $ref: '#/components/schemas/PieceDtoReq'
     PieceDtoReq:
       type: object
       required: [part_number, category, type]
@@ -326,6 +360,11 @@ components:
         partNumber:
           type: string
         category:
+          type: string
+    PieceCreatedDto:
+      type: object
+      properties:
+        xid:
           type: string
     VehicleDto:
       type: object

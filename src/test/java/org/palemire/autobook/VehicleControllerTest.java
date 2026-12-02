@@ -70,6 +70,37 @@ class VehicleControllerTest {
     void appointmentWithNotes_createThenUpdateThenGetAppointment_expectedDatabaseContentAndExpectedDtoReturned() throws Exception {
 
         /**
+         * API call to CREATE a standalone (w/o Vehicle association yet) Piece resource
+         */
+        var appointmentWorkItem1Piece1PartNumber = "BR501630";
+        var appointmentWorkItem1Piece1PieceCategory = "BRAKE";
+        var appointmentWorkItem1Piece1PieceBrand = "BREMBO";
+        var appointmentWorkItem1Piece1PieceModel = "BELLZINGER";
+
+        var pieceBrakeDtoReq = new PieceBrakeDtoReq()
+                .type("brake")
+                .partNumber(appointmentWorkItem1Piece1PartNumber)
+                .category(appointmentWorkItem1Piece1PieceCategory)
+                .brand(appointmentWorkItem1Piece1PieceBrand)
+                .model(appointmentWorkItem1Piece1PieceModel);
+
+        var pieceBuyAndDefineDtoReqForBrake = new PieceDefineAndBuyOperationDtoReq()
+                .performedAt(LocalDateTime.of(2025, Month.DECEMBER, 17, 9, 0))
+                .cost(new BigDecimal("11.11"))
+                .piece(pieceBrakeDtoReq);
+
+        MvcResult pieceCreationResult = mockMvc.perform(
+                        post(Constants.AUTOBOOK_API_ROOT + "/vehicles/1/pieces")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(pieceBuyAndDefineDtoReqForBrake))
+                )
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String pieceBrakeXid = JsonPath.read(pieceCreationResult.getResponse().getContentAsString(), "$.xid");
+        assertThat(pieceBrakeXid).isNotBlank();
+
+        /**
          * API call to CREATE the whole appointment resource
          */
 
@@ -95,10 +126,7 @@ class VehicleControllerTest {
         var operationPerformedAt = LocalDateTime.of(2025, Month.DECEMBER, 17, 9, 0);
 
         String appointmentWorkItem1Piece2PieceXid = "manual-xid";
-        var appointmentWorkItem1Piece1PartNumber = "BR501630";
-        var appointmentWorkItem1Piece1PieceCategory = "BRAKE";
-        var appointmentWorkItem1Piece1PieceBrand = "BREMBO";
-        var appointmentWorkItem1Piece1PieceModel = "BELLZINGER";
+
 
         var dtoForCreate = new AppointmentDtoReq()
                 .title(appointmentTitle)
@@ -125,26 +153,10 @@ class VehicleControllerTest {
                                                 List.of(
                                                         new PieceOperationBuyDtoReq("buy", operationPerformedAt)
                                                                 .cost(appointmentWorkItem1Piece1Cost)
-                                                                .pieceKindReq(
-                                                                        new PieceKindNewDtoReq()
-                                                                                .kind("new")
-                                                                                .piece(
-                                                                                        new PieceBrakeDtoReq()
-                                                                                                .type("brake")
-                                                                                                .partNumber(appointmentWorkItem1Piece1PartNumber)
-                                                                                                .category(appointmentWorkItem1Piece1PieceCategory)
-                                                                                                .brand(appointmentWorkItem1Piece1PieceBrand)
-                                                                                                .model(appointmentWorkItem1Piece1PieceModel)
-                                                                                )
-                                                                ),
+                                                                .pieceXid(pieceBrakeXid),
                                                         new PieceOperationBuyDtoReq("buy", operationPerformedAt)
                                                                 .cost(appointmentWorkItem1Piece2Cost)
-                                                                .pieceKindReq(
-                                                                        new PieceKindExistingDtoReq()
-                                                                                .kind("existing")
-                                                                                .pieceXid(appointmentWorkItem1Piece2PieceXid)
-                                                                )
-
+                                                                .pieceXid(appointmentWorkItem1Piece2PieceXid)
                                                 )
                                         )
                         )
@@ -245,26 +257,11 @@ class VehicleControllerTest {
                                                 List.of(
                                                         new PieceOperationBuyDtoReq("buy", operationPerformedAt)
                                                                 .cost(appointmentWorkItem1Piece1Cost)
-                                                                .pieceKindReq(
-                                                                        new PieceKindNewDtoReq()
-                                                                                .kind("new")
-                                                                                .piece(
-                                                                                        new PieceBrakeDtoReq()
-                                                                                                .type("brake")
-                                                                                                .partNumber(appointmentWorkItem1Piece1PartNumber)
-                                                                                                .category(appointmentWorkItem1Piece1PieceCategory)
-                                                                                                .brand(appointmentWorkItem1Piece1PieceBrand)
-                                                                                                .model(appointmentWorkItem1Piece1PieceModel)
-                                                                                )
-                                                                )
+                                                                .pieceXid(pieceBrakeXid)
                                                         ,
                                                         new PieceOperationBuyDtoReq("buy", operationPerformedAt)
                                                                 .cost(appointmentWorkItem1Piece2Cost)
-                                                                .pieceKindReq(
-                                                                        new PieceKindExistingDtoReq()
-                                                                                .kind("existing")
-                                                                                .pieceXid(appointmentWorkItem1Piece2PieceXid)
-                                                                )
+                                                                .pieceXid(appointmentWorkItem1Piece2PieceXid)
                                                 )
                                         )
                         )
